@@ -1,1 +1,0 @@
- E:\\File\ Kuliah\\semester\ 6\\Pemrograman\ Seluler\ (\ Teori\ )\\medical_support\\.dart_tool\\flutter_build\\9728b0eb8d87b42855d21cb51c48f2da\\native_assets.json: 
