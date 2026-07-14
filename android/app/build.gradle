@@ -26,7 +26,7 @@ if (flutterVersionName == null) {
 android {
     namespace "com.example.medical_support"
     ndkVersion = "27.0.12077973"
-    compileSdkVersion 35
+    compileSdkVersion 36
 
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -44,7 +44,7 @@ android {
 
     defaultConfig {
         applicationId "com.example.medical_support"
-        minSdkVersion 23  // ← INI YANG DIUBAH
+        minSdkVersion 24//flutter.minSdkVersion  // ← INI YANG DIUBAH
         targetSdkVersion 35
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName

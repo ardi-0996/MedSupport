@@ -41,21 +41,16 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
     super.dispose();
   }
 
-  // 🔥 FUNGSI UNTUK MENDAPATKAN NAMA PERAWAT
+  // --- LOGIKA DATA (FIREBASE & UTILS) ---
+  
   String _getNurseName(User user) {
-    // Coba ambil dari displayName
     if (user.displayName != null && user.displayName!.isNotEmpty) {
       return user.displayName!;
     }
-    
-    // Jika displayName kosong, ambil dari email
     if (user.email != null && user.email!.isNotEmpty) {
       String email = user.email!;
-      // Ambil bagian sebelum @
       String name = email.split('@')[0];
-      // Ganti titik dengan spasi (untuk email seperti john.doe@gmail.com)
       name = name.replaceAll('.', ' ');
-      // Kapitalisasi huruf pertama setiap kata
       List<String> parts = name.split(' ');
       for (int i = 0; i < parts.length; i++) {
         if (parts[i].isNotEmpty) {
@@ -64,14 +59,11 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
       }
       return parts.join(' ');
     }
-    
-    // Default jika semua kosong
     return 'Nurse';
   }
 
   void _showAddNoteBottomSheet() {
     _noteController.clear();
-
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -88,21 +80,15 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
       return Container(
         decoration: BoxDecoration(
           color: isDark ? Colors.grey[900] : Colors.white,
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.warning, size: 48, color: Colors.orange),
             const SizedBox(height: 16),
-            const Text(
-              'Please login first to add notes',
-              style: TextStyle(fontSize: 16),
-            ),
+            Text('Please login first to add notes', style: TextStyle(fontSize: 16, color: isDark ? Colors.white : Colors.black)),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () => Navigator.pop(context),
@@ -113,175 +99,75 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
       );
     }
 
-    // 🔥 AMBIL NAMA PERAWAT
     String nurseName = _getNurseName(user);
 
     return Container(
       decoration: BoxDecoration(
         color: isDark ? Colors.grey[900] : Colors.white,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 16,
-        right: 16,
-        top: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+        left: 20, right: 20, top: 16,
       ),
       child: StatefulBuilder(
-        builder: (context, setState) {
+        builder: (context, setBottomSheetState) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Center(
                 child: Container(
-                  width: 40,
-                  height: 4,
+                  width: 40, height: 4,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.grey[600] : Colors.grey[300],
+                    color: isDark ? Colors.grey[700] : Colors.grey[300],
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
+              const SizedBox(height: 20),
+              Text('Observation / Nursing Note', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
               const SizedBox(height: 16),
-
-              Text(
-                'Observation/Note',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : Colors.black,
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              Row(
-                children: [
-                  Text(
-                    'Recorded by',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: isDark ? Colors.grey[400] : Colors.grey[600],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    nurseName,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-
-              Row(
-                children: [
-                  Text(
-                    'Time',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: isDark ? Colors.grey[400] : Colors.grey[600],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    _getCurrentTime(),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
               TextField(
                 controller: _noteController,
                 maxLines: 4,
-                style: TextStyle(
-                  color: isDark ? Colors.white : Colors.black,
-                  fontSize: 16,
-                ),
+                style: TextStyle(color: isDark ? Colors.white : Colors.black, fontSize: 15),
                 decoration: InputDecoration(
-                  hintText: 'Write your observation/note here...',
-                  hintStyle: TextStyle(
-                    color: isDark ? Colors.grey[600] : Colors.grey[400],
-                    fontSize: 16,
-                  ),
+                  hintText: 'Write clinical details or observations...',
+                  hintStyle: TextStyle(color: isDark ? Colors.grey[500] : Colors.grey[400]),
                   filled: true,
-                  fillColor: isDark ? Colors.grey[850] : Colors.grey[50],
+                  fillColor: isDark ? Colors.grey[850] : const Color(0xFFF9FAFB),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
+                    borderSide: BorderSide(color: isDark ? Colors.grey[700]! : Colors.grey[300]!),
                   ),
-                  contentPadding: const EdgeInsets.all(16),
                 ),
               ),
-              const SizedBox(height: 16),
-
+              const SizedBox(height: 20),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       onPressed: _isLoading ? null : () => Navigator.pop(context),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        side: BorderSide(
-                          color: isDark ? Colors.grey[600]! : Colors.grey[300]!,
-                        ),
-                      ),
-                      child: Text(
-                        'Cancel',
-                        style: TextStyle(
-                          color: isDark ? Colors.grey[400] : Colors.grey[600],
-                          fontSize: 16,
-                        ),
-                      ),
+                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+                      child: const Text('Cancel'),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : () => _saveNote(context, nurseName),
+                      onPressed: _isLoading ? null : () => _saveNote(context, nurseName, setBottomSheetState),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                        backgroundColor: const Color(0xFF1A62E8),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       child: _isLoading
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Text(
-                              'Save note',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                          ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                          : const Text('Save Note', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
             ],
           );
         },
@@ -289,618 +175,619 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
     );
   }
 
-  Future<void> _saveNote(BuildContext context, String nurseName) async {
-    if (_noteController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please write a note'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
+  Future<void> _saveNote(BuildContext context, String nurseName, StateSetter setBottomSheetState) async {
+    if (_noteController.text.trim().isEmpty) return;
 
+    setBottomSheetState(() => _isLoading = true);
     setState(() => _isLoading = true);
 
     try {
       final User? user = FirebaseAuth.instance.currentUser;
-      
-      if (user == null) {
-        throw Exception('User not logged in. Please login first.');
-      }
+      if (user == null) throw Exception("User is not authenticated");
 
       final now = DateTime.now();
-
+      
+      final docRef = FirebaseFirestore.instance.collection('nursing_notes').doc();
+      
       final noteData = {
-        'id': FirebaseFirestore.instance.collection('nursing_notes').doc().id,
+        'id': docRef.id,
         'patientId': widget.patientId,
         'patientName': widget.name,
         'roomNumber': widget.room,
         'nurseId': user.uid,
-        'nurseName': nurseName, // 🔥 PAKAI nurseName YANG SUDAH DIAMBIL
+        'nurseName': nurseName,
         'content': _noteController.text.trim(),
         'createdAt': now.toIso8601String(),
         'updatedAt': now.toIso8601String(),
       };
 
-      print('🔥 SAVING NOTE:');
-      print('📌 nurseName: $nurseName');
-
-      await FirebaseFirestore.instance
-          .collection('nursing_notes')
-          .doc(noteData['id'])
-          .set(noteData);
-
-      print('✅ Note saved successfully!');
+      await docRef.set(noteData);
 
       if (mounted) {
-        Navigator.pop(context);
+        Navigator.pop(context); 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Note added successfully'),
-            backgroundColor: Colors.green,
-          ),
+          const SnackBar(content: Text('Note saved successfully!'), backgroundColor: Colors.green)
         );
-        setState(() {});
       }
     } catch (e) {
-      print('❌ ERROR saving note: $e');
-      
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString()}'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error saving note: $e'), backgroundColor: Colors.red)
+        );
+      }
     } finally {
       if (mounted) {
+        setBottomSheetState(() => _isLoading = false);
         setState(() => _isLoading = false);
       }
     }
   }
 
-  String _getCurrentTime() {
-    final now = DateTime.now();
-    final hour = now.hour.toString().padLeft(2, '0');
-    final minute = now.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
+  // --- FUNGSI TAMBAH HISTORY ---
+  void _showAddHistoryDialog(BuildContext context) {
+    final conditionController = TextEditingController();
+    final isDark = darkModeNotifier.value;
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: isDark ? Colors.grey[900] : Colors.white,
+        title: Text('Add Medical History', style: TextStyle(color: isDark ? Colors.white : Colors.black)),
+        content: TextField(
+          controller: conditionController,
+          style: TextStyle(color: isDark ? Colors.white : Colors.black),
+          decoration: InputDecoration(
+            labelText: 'Condition (e.g. Diabetes, Asthma)',
+            labelStyle: TextStyle(color: Colors.grey[500]),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1A62E8)),
+            onPressed: () async {
+              if (conditionController.text.trim().isNotEmpty) {
+                await FirebaseFirestore.instance.collection('medical_histories').add({
+                  'patientId': widget.patientId,
+                  'conditionName': conditionController.text.trim(),
+                  'createdAt': FieldValue.serverTimestamp(),
+                });
+                if (context.mounted) Navigator.pop(context);
+              }
+            },
+            child: const Text('Save', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
   }
 
-  String _formatDate(DateTime date) {
-    final now = DateTime.now();
-    final diff = now.difference(date);
-
-    if (diff.inDays > 7) {
-      return '${date.day}/${date.month}/${date.year}';
-    } else if (diff.inDays > 0) {
-      return '${diff.inDays}d ago';
-    } else if (diff.inHours > 0) {
-      return '${diff.inHours}h ago';
-    } else if (diff.inMinutes > 0) {
-      return '${diff.inMinutes}m ago';
-    } else {
-      return 'Just now';
-    }
+  String _formatTime(DateTime date) {
+    String hour = date.hour > 12 ? (date.hour - 12).toString() : (date.hour == 0 ? '12' : date.hour.toString());
+    String minute = date.minute.toString().padLeft(2, '0');
+    String amPm = date.hour >= 12 ? 'PM' : 'AM';
+    return '$hour:$minute $amPm';
   }
+
+  String _formatDateOnly(DateTime date) {
+    List<String> months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    String month = months[date.month - 1];
+    return '$month ${date.day}, ${date.year}';
+  }
+
+  // --- UI BUILDING ---
 
   @override
   Widget build(BuildContext context) {
     final isDark = darkModeNotifier.value;
+    final bgColor = isDark ? Colors.grey[900] : const Color(0xFFFAFAFA);
+    final textColor = isDark ? Colors.white : Colors.black;
 
     return Scaffold(
-      backgroundColor: isDark ? Colors.grey[900] : Colors.grey[50],
+      backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: isDark ? Colors.grey[900] : Colors.grey[50],
+        backgroundColor: isDark ? Colors.grey[900] : Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: isDark ? Colors.white : Colors.black),
-          onPressed: () {
-            Navigator.pop(context);
-          },
+          icon: Icon(Icons.arrow_back_ios_new, color: textColor, size: 22),
+          onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          'Patient Detail',
-          style: TextStyle(
-            color: isDark ? Colors.white : Colors.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
+        title: Text('Patient Detail', style: TextStyle(color: textColor, fontSize: 22, fontWeight: FontWeight.bold)),
+        centerTitle: false,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1.0),
+          child: Container(color: isDark ? Colors.grey[800] : Colors.grey.withOpacity(0.15), height: 1.0),
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.grey[850] : Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.3 : 0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+            // ================= PROFILE SECTION =================
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 90, height: 90,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.blue.withOpacity(0.1),
+                    border: Border.all(color: isDark ? Colors.grey[700]! : Colors.grey.shade200, width: 2),
                   ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.name,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : Colors.black,
+                  child: Center(
+                    child: Text(
+                      widget.name.isNotEmpty ? widget.name[0].toUpperCase() : 'P',
+                      style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.blue),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  _buildInfoRow('Room', widget.room, isDark),
-                  _buildInfoRow('Sex', widget.sex, isDark),
-                  _buildInfoRow('Age', widget.age, isDark),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            _buildVitalCard(
-              title: 'Blood Pressure',
-              value: widget.bloodPressure,
-              icon: Icons.favorite,
-              iconColor: Colors.red,
-              subItems: ['10 min ago', 'SpO2 ${widget.spO2}', '10 min ago'],
-              isDark: isDark,
-            ),
-            const SizedBox(height: 12),
-
-            _buildVitalCard(
-              title: 'Heart Rate',
-              value: widget.heartRate,
-              icon: Icons.favorite_border,
-              iconColor: Colors.red,
-              subItems: ['10 min ago', 'Temperature ${widget.temperature}', '10 min ago'],
-              isDark: isDark,
-            ),
-            const SizedBox(height: 16),
-
-            Text(
-              'Current Medication',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black,
-              ),
-            ),
-            const SizedBox(height: 8),
-            _buildMedicationCard(
-              name: 'Cyanide',
-              dose: '1 sdm',
-              frequency: 'every 1 hours',
-              status: 'GIVEN',
-              isDark: isDark,
-            ),
-            const SizedBox(height: 8),
-            _buildMedicationCard(
-              name: 'baygon',
-              dose: '1 sdm',
-              frequency: 'every 1 hours',
-              status: 'GIVEN',
-              isDark: isDark,
-            ),
-            const SizedBox(height: 8),
-            _buildMedicationCard(
-              name: 'Paracetamol',
-              dose: '1 sdm',
-              frequency: 'every 1 hours',
-              status: 'PENDING',
-              isDark: isDark,
-            ),
-            const SizedBox(height: 8),
-            _buildMedicationCard(
-              name: 'Paracetamol',
-              dose: '1 sdm',
-              frequency: 'every 1 hours',
-              status: 'PENDING',
-              isDark: isDark,
-            ),
-            const SizedBox(height: 16),
-
-            Text(
-              'Medication History',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.grey[850] : Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.3 : 0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(widget.name, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: textColor)),
+                      const SizedBox(height: 6),
+                      _buildProfileRow('Room', widget.room, isDark),
+                      const SizedBox(height: 4),
+                      _buildProfileRow('Sex', widget.sex, isDark),
+                      const SizedBox(height: 4),
+                      _buildProfileRow('Age', '${widget.age} yrs', isDark),
+                    ],
                   ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  _buildHistoryItem('Type 2 Diabetes', isDark),
-                  Divider(color: isDark ? Colors.grey[700] : Colors.grey[300]),
-                  _buildHistoryItem('High cortisol', isDark),
-                  Divider(color: isDark ? Colors.grey[700] : Colors.grey[300]),
-                  _buildHistoryItem('Amnesia', isDark),
-                ],
-              ),
+                ),
+              ],
             ),
+            const SizedBox(height: 32),
+
+            // ================= VITALS MONITOR GRID =================
+            Row(
+              children: [
+                Expanded(child: _buildVitalCard(title: 'Blood Pressure', value: widget.bloodPressure, unit: 'mmHg', time: '10 min ago', icon: Icons.timeline, accentColor: Colors.red, valueColor: Colors.red, isDark: isDark)),
+                const SizedBox(width: 14),
+                Expanded(child: _buildVitalCard(title: 'SpO2', value: widget.spO2, unit: '%', time: '10 min ago', icon: Icons.opacity, accentColor: Colors.green, valueColor: Colors.green, isDark: isDark)),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(child: _buildVitalCard(title: 'Heart Rate', value: widget.heartRate, unit: 'bpm', time: '10 min ago', icon: Icons.favorite_border, accentColor: Colors.red, valueColor: Colors.red, isDark: isDark)),
+                const SizedBox(width: 14),
+                Expanded(child: _buildVitalCard(title: 'Temperature', value: widget.temperature, unit: '°C', time: '10 min ago', icon: Icons.thermostat, accentColor: Colors.green, valueColor: Colors.green, isDark: isDark)),
+              ],
+            ),
+            const SizedBox(height: 24),
+
+            // ================= CURRENT MEDICATION SECTION =================
+            _buildCurrentMedicationStream(isDark, textColor),
             const SizedBox(height: 16),
 
-            _buildNursingNoteSection(isDark),
+            // ================= MEDICATION HISTORY SECTION =================
+            _buildMedicalHistoryStream(isDark, textColor),
             const SizedBox(height: 24),
+
+            // ================= NURSING NOTE SECTION =================
+            _buildNursingNoteReviewSection(isDark, textColor),
+            
+            const SizedBox(height: 40), 
           ],
         ),
       ),
     );
   }
 
-  Widget _buildNursingNoteSection(bool isDark) {
+  // --- WIDGET HELPERS ---
+
+  Widget _buildProfileRow(String label, String value, bool isDark) {
+    return Row(
+      children: [
+        SizedBox(width: 55, child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: isDark ? Colors.grey[300] : Colors.black))),
+        Text(':   ', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: isDark ? Colors.grey[300] : Colors.black)),
+        Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: isDark ? Colors.white : Colors.black)),
+      ],
+    );
+  }
+
+  Widget _buildVitalCard({required String title, required String value, required String unit, required String time, required IconData icon, required Color accentColor, required Color valueColor, required bool isDark}) {
+    return Container(
+      height: 105,
+      decoration: BoxDecoration(
+        color: isDark ? Colors.grey[850] : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(isDark ? 0.2 : 0.03), blurRadius: 8, offset: const Offset(0, 3))],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Row(
+          children: [
+            Container(width: 4, color: accentColor),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 4.0),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(color: isDark ? Colors.blue.withOpacity(0.1) : const Color(0xFFEBF3FF), borderRadius: BorderRadius.circular(10)),
+                      child: Icon(icon, color: Colors.blue, size: 22),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isDark ? Colors.grey[300] : Colors.black), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          const SizedBox(height: 2),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: valueColor)),
+                              if (unit.isNotEmpty) ...[
+                                const SizedBox(width: 4),
+                                Text(unit, style: TextStyle(fontSize: 11, color: Colors.grey.shade500, fontWeight: FontWeight.w500)),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Icon(Icons.access_time, size: 11, color: Colors.grey.shade500),
+                              const SizedBox(width: 4),
+                              Text(time, style: TextStyle(fontSize: 10, color: Colors.grey.shade500, fontWeight: FontWeight.w500)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionContainer({required Widget child, required bool isDark}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.grey[850] : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey.shade100, width: 1),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(isDark ? 0.2 : 0.02), blurRadius: 8, offset: const Offset(0, 4))],
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildDivider(bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12.0),
+      child: Divider(color: isDark ? Colors.grey[800] : Colors.grey.shade100, height: 1, thickness: 1.5),
+    );
+  }
+
+  Widget _buildMedicationItem({required bool isGiven, required String name, required String schedule, required String statusText, required bool isDark}) {
+    return Row(
+      children: [
+        Icon(isGiven ? Icons.check_circle : Icons.access_time_filled, color: isGiven ? const Color(0xFF1A62E8) : Colors.grey.shade400, size: 24),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
+              const SizedBox(height: 2),
+              Text(schedule, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: isDark ? Colors.grey[400] : Colors.black87)),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(color: isGiven ? (isDark ? Colors.green.withOpacity(0.15) : const Color(0xFFE8F5E9)) : (isDark ? Colors.blue.withOpacity(0.15) : const Color(0xFFEBF3FF)), borderRadius: BorderRadius.circular(6)),
+          child: Text(statusText, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: isGiven ? const Color(0xFF2E7D32) : const Color(0xFF1A62E8))),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHistoryChip(String label, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(color: isDark ? Colors.blue.withOpacity(0.1) : const Color(0xFFEBF3FF), borderRadius: BorderRadius.circular(20)),
+      child: Row(
+        children: [
+          const Icon(Icons.circle, color: Color(0xFF1A62E8), size: 8),
+          const SizedBox(width: 8),
+          Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: isDark ? Colors.blue[100] : Colors.black)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMoreChip(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(color: isDark ? Colors.blue.withOpacity(0.1) : const Color(0xFFEBF3FF), borderRadius: BorderRadius.circular(20)),
+      child: const Row(
+        children: [
+          Icon(Icons.circle, color: Color(0xFF1A62E8), size: 6),
+          SizedBox(width: 3),
+          Icon(Icons.circle, color: Color(0xFF1A62E8), size: 6),
+          SizedBox(width: 3),
+          Icon(Icons.circle, color: Color(0xFF1A62E8), size: 6),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================================
+  // STREAM BUILDER: CURRENT MEDICATION (SINKRON DENGAN ADMIN SCREEN)
+  // =========================================================================
+  Widget _buildCurrentMedicationStream(bool isDark, Color textColor) {
+    return _buildSectionContainer(
+      isDark: isDark,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Current Medication', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor)),
+          const SizedBox(height: 16),
+          StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('medications')
+                .where('patientId', isEqualTo: widget.patientId)
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: Padding(padding: EdgeInsets.all(8.0), child: CircularProgressIndicator()));
+              }
+              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Text('No active medications.', style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600], fontStyle: FontStyle.italic)),
+                );
+              }
+
+              var docs = snapshot.data!.docs;
+              return ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: docs.length,
+                separatorBuilder: (context, index) => _buildDivider(isDark),
+                itemBuilder: (context, index) {
+                  var data = docs[index].data() as Map<String, dynamic>;
+                  
+                  String medName = data['medication'] ?? 'Unknown Medicine';
+                  String dose = data['dose'] ?? '';
+                  String freq = data['frequency'] ?? '';
+                  String time = data['time'] ?? '';
+                  
+                  String schedule = '$dose • $freq • $time';
+                  
+                  String statusText = data['status'] ?? 'Due Now';
+                  bool isGiven = statusText.toUpperCase() == 'GIVEN';
+
+                  return _buildMedicationItem(
+                    isGiven: isGiven,
+                    name: medName,
+                    schedule: schedule,
+                    statusText: statusText.toUpperCase(),
+                    isDark: isDark,
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  // =========================================================================
+  // STREAM BUILDER: MEDICATION HISTORY / CONDITIONS
+  // =========================================================================
+  Widget _buildMedicalHistoryStream(bool isDark, Color textColor) {
+    return _buildSectionContainer(
+      isDark: isDark,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Medication History', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor)),
+              GestureDetector(
+                onTap: () => _showAddHistoryDialog(context),
+                child: const Icon(Icons.add_circle, color: Color(0xFF1A62E8)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('medical_histories')
+                .where('patientId', isEqualTo: widget.patientId)
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: Padding(padding: EdgeInsets.all(8.0), child: CircularProgressIndicator()));
+              }
+              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                return Text('No medical history recorded.', style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600], fontStyle: FontStyle.italic));
+              }
+
+              var docs = snapshot.data!.docs;
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  children: [
+                    ...docs.map((doc) {
+                      var data = doc.data() as Map<String, dynamic>;
+                      String conditionName = data['conditionName'] ?? 'Unknown';
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: _buildHistoryChip(conditionName, isDark),
+                      );
+                    }).toList(),
+                    _buildMoreChip(isDark),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================================
+  // NURSING NOTE GAYA "APP REVIEW" HORIZONTAL
+  // =========================================================================
+
+  Widget _buildNursingNoteReviewSection(bool isDark, Color textColor) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Nursing Note',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black,
-              ),
-            ),
-            ElevatedButton.icon(
-              onPressed: _showAddNoteBottomSheet,
-              icon: const Icon(Icons.add, size: 18, color: Colors.white),
-              label: const Text(
-                'Add Note',
-                style: TextStyle(color: Colors.white),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+            Text('Nursing Notes', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textColor)),
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () => _showAllNotesBottomSheet(context, isDark, textColor),
+                  child: const Text('See All', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF1A62E8))),
                 ),
-              ),
+                const SizedBox(width: 14),
+                ElevatedButton.icon(
+                  onPressed: _showAddNoteBottomSheet,
+                  icon: const Icon(Icons.add, size: 16, color: Colors.white),
+                  label: const Text('Add Note', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1A62E8),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        _buildNursingNotesList(isDark),
+        const SizedBox(height: 16),
+        StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('nursing_notes')
+              .where('patientId', isEqualTo: widget.patientId)
+              .orderBy('createdAt', descending: true) 
+              .limit(5)
+              .snapshots(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const SizedBox(height: 150, child: Center(child: CircularProgressIndicator()));
+            }
+            if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.grey[850] : Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey.shade200),
+                ),
+                child: Center(child: Text('No nursing notes yet.', style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]))),
+              );
+            }
+
+            final notes = snapshot.data!.docs;
+            
+            return SizedBox(
+              height: 160,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                clipBehavior: Clip.none, 
+                itemCount: notes.length,
+                separatorBuilder: (context, index) => const SizedBox(width: 16),
+                itemBuilder: (context, index) {
+                  final data = notes[index].data() as Map<String, dynamic>;
+                  return _buildReviewCard(data, isDark);
+                },
+              ),
+            );
+          },
+        ),
       ],
     );
   }
 
-  Widget _buildNursingNotesList(bool isDark) {
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('nursing_notes')
-          .where('patientId', isEqualTo: widget.patientId)
-          .orderBy('createdAt', descending: true)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.grey[850] : Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        if (snapshot.hasError) {
-          return Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.grey[850] : Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: Text(
-                'Error loading notes',
-                style: TextStyle(color: isDark ? Colors.white : Colors.black),
-              ),
-            ),
-          );
-        }
-
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.grey[850] : Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
-                style: BorderStyle.solid,
-              ),
-            ),
-            child: Center(
-              child: Text(
-                'No nursing notes yet',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDark ? Colors.grey[400] : Colors.grey[600],
-                ),
-              ),
-            ),
-          );
-        }
-
-        final notes = snapshot.data!.docs;
-
-        return Container(
-          decoration: BoxDecoration(
-            color: isDark ? Colors.grey[850] : Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.3 : 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            children: notes.map((doc) {
-              final data = doc.data() as Map<String, dynamic>;
-              return _buildNursingNoteItem(data, isDark);
-            }).toList(),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildNursingNoteItem(Map<String, dynamic> data, bool isDark) {
+  Widget _buildReviewCard(Map<String, dynamic> data, bool isDark) {
     final String content = data['content'] ?? '';
     final String nurseName = data['nurseName'] ?? 'Nurse';
     final String createdAt = data['createdAt'] ?? '';
     final DateTime date = DateTime.tryParse(createdAt) ?? DateTime.now();
 
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: isDark ? Colors.grey[700]! : Colors.grey[200]!,
-          ),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            content,
-            style: TextStyle(
-              fontSize: 14,
-              color: isDark ? Colors.grey[300] : Colors.grey[800],
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 14,
-                backgroundColor: isDark ? Colors.grey[700] : Colors.grey[300],
-                child: Text(
-                  nurseName.isNotEmpty ? nurseName[0].toUpperCase() : 'N',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.grey[700],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                nurseName,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: isDark ? Colors.white : Colors.grey[800],
-                ),
-              ),
-              const Spacer(),
-              Text(
-                _formatDate(date),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? Colors.grey[400] : Colors.grey[500],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
-      child: Row(
-        children: [
-          Text(
-            '$label : ',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.grey[400] : Colors.grey[700],
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: isDark ? Colors.white : Colors.black,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildVitalCard({
-    required String title,
-    required String value,
-    required IconData icon,
-    required Color iconColor,
-    required List<String> subItems,
-    required bool isDark,
-  }) {
-    return Container(
+      width: 290,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? Colors.grey[850] : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.3 : 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey.shade200),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(isDark ? 0.2 : 0.03), blurRadius: 8, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: iconColor, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : Colors.black,
-                ),
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: isDark ? Colors.blue.withOpacity(0.15) : const Color(0xFFEBF3FF),
+                child: Text(nurseName[0].toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
               ),
-              const Spacer(),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.red[700],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nurseName, 
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black87),
+                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${_formatTime(date)} • ${_formatDateOnly(date)}', 
+                      style: TextStyle(fontSize: 11, color: isDark ? Colors.grey[400] : Colors.grey.shade500)
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: subItems.map((item) {
-              return Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      item,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? Colors.grey[400] : Colors.grey[500],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMedicationCard({
-    required String name,
-    required String dose,
-    required String frequency,
-    required String status,
-    required bool isDark,
-  }) {
-    Color statusColor = status == 'GIVEN' ? Colors.green : Colors.orange;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.grey[850] : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.3 : 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 4,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.blue,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(width: 12),
+          const SizedBox(height: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '$dose - $frequency',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? Colors.grey[400] : Colors.grey[600],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: statusColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(4),
-            ),
             child: Text(
-              status,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: statusColor,
-              ),
+              content,
+              style: TextStyle(fontSize: 14, color: isDark ? Colors.grey[300] : Colors.black87, height: 1.4),
+              maxLines: 3, 
+              overflow: TextOverflow.ellipsis, 
             ),
           ),
         ],
@@ -908,29 +795,129 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
     );
   }
 
-  Widget _buildHistoryItem(String title, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(
-              color: Colors.blue,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 14,
-              color: isDark ? Colors.white : Colors.black,
-            ),
-          ),
-        ],
-      ),
+  void _showAllNotesBottomSheet(BuildContext context, bool isDark, Color textColor) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.85, 
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          builder: (_, controller) {
+            return Container(
+              decoration: BoxDecoration(
+                color: isDark ? Colors.grey[900] : Colors.white,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              padding: const EdgeInsets.only(top: 16),
+              child: Column(
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40, height: 4, 
+                      decoration: BoxDecoration(color: isDark ? Colors.grey[700] : Colors.grey.shade300, borderRadius: BorderRadius.circular(2))
+                    )
+                  ),
+                  const SizedBox(height: 16),
+                  Text('All Nursing Notes', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textColor)),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: StreamBuilder<QuerySnapshot>(
+                      stream: FirebaseFirestore.instance
+                          .collection('nursing_notes')
+                          .where('patientId', isEqualTo: widget.patientId)
+                          .orderBy('createdAt', descending: true)
+                          .snapshots(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+                        
+                        final notes = snapshot.data?.docs ?? [];
+                        if (notes.isEmpty) return const Center(child: Text('No notes available.'));
+
+                        return ListView.separated(
+                          controller: controller, 
+                          padding: const EdgeInsets.all(20),
+                          itemCount: notes.length,
+                          separatorBuilder: (context, index) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 20),
+                            child: Divider(color: isDark ? Colors.grey[800] : Colors.grey.shade200, height: 1, thickness: 1),
+                          ),
+                          itemBuilder: (context, index) {
+                            final data = notes[index].data() as Map<String, dynamic>;
+                            final String content = data['content'] ?? '';
+                            final String nurseName = data['nurseName'] ?? 'Nurse';
+                            final String createdAt = data['createdAt'] ?? '';
+                            final DateTime date = DateTime.tryParse(createdAt) ?? DateTime.now();
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(color: isDark ? Colors.blue.withOpacity(0.15) : const Color(0xFFEBF3FF), borderRadius: BorderRadius.circular(12)),
+                                      child: const Icon(Icons.assignment_outlined, color: Color(0xFF1A62E8), size: 24),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(top: 4.0),
+                                        child: Text(content, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: isDark ? Colors.white : Colors.black87, height: 1.4)),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 14),
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 60.0),
+                                  child: Divider(color: isDark ? Colors.grey[800] : Colors.grey.shade200, height: 1, thickness: 1),
+                                ),
+                                const SizedBox(height: 14),
+                                Row(
+                                  children: [
+                                    const SizedBox(width: 60),
+                                    CircleAvatar(
+                                      radius: 20,
+                                      backgroundColor: isDark ? Colors.grey[700] : Colors.grey.shade200,
+                                      child: Text(nurseName[0].toUpperCase(), style: TextStyle(fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black54, fontSize: 18)),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(nurseName, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black87)),
+                                        const SizedBox(height: 4),
+                                        Row(
+                                          children: [
+                                            Text(_formatTime(date), style: TextStyle(fontSize: 12, color: isDark ? Colors.grey[400] : Colors.grey.shade600, fontWeight: FontWeight.w500)),
+                                            Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                                              child: Icon(Icons.circle, size: 4, color: isDark ? Colors.grey[500] : Colors.grey.shade400),
+                                            ),
+                                            Text(_formatDateOnly(date), style: TextStyle(fontSize: 12, color: isDark ? Colors.grey[400] : Colors.grey.shade600, fontWeight: FontWeight.w500)),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

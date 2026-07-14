@@ -157,6 +157,7 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _checkUserSession() async {
+    // 1. Beri jeda agar animasi Splash Screen berjalan mulus
     await Future.delayed(const Duration(milliseconds: 1500));
 
     final prefs = await SharedPreferences.getInstance();
@@ -176,35 +177,29 @@ class _SplashScreenState extends State<SplashScreen> {
       print('🔥 Emulator: Biometric DISABLED');
     }
     
-    bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-    String? userId = prefs.getString('userId');
-    String? userEmail = prefs.getString('userEmail');
-    
-    print('📌 isLoggedIn: $isLoggedIn');
-    print('📌 userId: $userId');
-    print('📌 userEmail: $userEmail');
-    
-    User? firebaseUser = FirebaseAuth.instance.currentUser;
-    print('📌 Firebase currentUser: ${firebaseUser?.uid ?? 'null'}');
+    // 🔥 PERBAIKAN UTAMA DI SINI 🔥
+    // Jangan gunakan .currentUser secara instan karena sering null saat awal aplikasi dibuka.
+    // Gunakan authStateChanges().first untuk memaksa Flutter menunggu sampai 
+    // Firebase selesai mengambil token sesi dari memori aman HP.
+    User? firebaseUser = await FirebaseAuth.instance.authStateChanges().first;
+    print('📌 Firebase currentUser (Stream): ${firebaseUser?.uid ?? 'null'}');
     
     if (!mounted) return;
 
-    if (isLoggedIn || firebaseUser != null) {
-      if (firebaseUser != null && !isLoggedIn) {
-        print('🔥 Firebase user found but SharedPreferences empty - saving session...');
-        await prefs.setBool('isLoggedIn', true);
-        await prefs.setString('userId', firebaseUser.uid);
-        if (firebaseUser.email != null) {
-          await prefs.setString('userEmail', firebaseUser.email!);
-        }
-        if (firebaseUser.displayName != null) {
-          await prefs.setString('userName', firebaseUser.displayName!);
-        }
-        if (firebaseUser.photoURL != null) {
-          await prefs.setString('userPhoto', firebaseUser.photoURL!);
-        }
-        isLoggedIn = true;
-        print('✅ Session saved to SharedPreferences');
+    if (firebaseUser != null) {
+      print('✅ Sesi Firebase ditemukan! Menyamakan data ke SharedPreferences...');
+      
+      // Sinkronisasikan ulang SharedPreferences agar selalu update
+      await prefs.setBool('isLoggedIn', true);
+      await prefs.setString('userId', firebaseUser.uid);
+      if (firebaseUser.email != null) {
+        await prefs.setString('userEmail', firebaseUser.email!);
+      }
+      if (firebaseUser.displayName != null) {
+        await prefs.setString('userName', firebaseUser.displayName!);
+      }
+      if (firebaseUser.photoURL != null) {
+        await prefs.setString('userPhoto', firebaseUser.photoURL!);
       }
       
       bool isBiometricEnabled = prefs.getBool('isBiometricEnabled') ?? false;
@@ -227,13 +222,23 @@ class _SplashScreenState extends State<SplashScreen> {
         );
       }
     } else {
-      print('❌ No session found - Go to Login');
+      // 2. Jika Firebase user benar-benar null setelah ditunggu, berarti sesi memang habis
+      print('❌ Sesi Firebase TIDAK ditemukan - Paksa ke Halaman Login');
+      
+      // Bersihkan sisa data lama di SharedPreferences agar sinkron
+      await prefs.setBool('isLoggedIn', false);
+      await prefs.remove('userId');
+      await prefs.remove('userEmail');
+      await prefs.remove('userName');
+      await prefs.remove('userPhoto');
+      
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const LoginScreen())
       );
     }
   }
+
 
   @override
   Widget build(BuildContext context) {

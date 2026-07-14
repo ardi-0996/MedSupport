@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
@@ -8,12 +9,36 @@ class NotificationSettingsScreen extends StatefulWidget {
 }
 
 class _NotificationSettingsScreenState extends State<NotificationSettingsScreen> {
-  // Status default sakelar (Switch)
+  // Status variabel untuk Switch
   bool _allNotifications = true;
-  bool _messageAlerts = true;
+  bool _chatAlerts = true;
+  bool _medicationAlerts = true;
   bool _sound = true;
   bool _vibration = true;
-  bool _updateAlerts = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSettings(); // Memuat pengaturan yang tersimpan saat layar dibuka
+  }
+
+  // Fungsi untuk mengambil data pengaturan dari memori HP
+  Future<void> _loadSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _allNotifications = prefs.getBool('all_notifications') ?? true;
+      _chatAlerts = prefs.getBool('chat_alerts') ?? true;
+      _medicationAlerts = prefs.getBool('medication_alerts') ?? true;
+      _sound = prefs.getBool('sound') ?? true;
+      _vibration = prefs.getBool('vibration') ?? true;
+    });
+  }
+
+  // Fungsi untuk menyimpan pengaturan setiap kali sakelar ditekan
+  Future<void> _saveSetting(String key, bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(key, value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,53 +63,69 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
+          // ================= MASTER NOTIFICATIONS =================
           _buildSectionHeader('General Settings'),
           _buildSwitchCard(
             title: 'Allow All Notifications',
             subtitle: 'Turn on/off all notification alerts from MedSupport',
             value: _allNotifications,
             onChanged: (val) {
-              setState(() {
-                _allNotifications = val;
-              });
+              setState(() => _allNotifications = val);
+              _saveSetting('all_notifications', val);
             },
           ),
-          const SizedBox(height: 16),
-          
-          _buildSectionHeader('Alert Types'),
+          const SizedBox(height: 12),
+
+          // ================= CATEGORIES SECTION =================
+          _buildSectionHeader('Notification Categories'),
           _buildSwitchCard(
-            title: 'New Message Alerts',
-            subtitle: 'Get notified when a staff or nurse sends you a message',
-            value: _allNotifications && _messageAlerts,
+            title: 'Chat Alerts',
+            subtitle: 'Get notified for new direct & group messages',
+            // Jika All Notifications mati, paksa switch ini jadi false
+            value: _allNotifications ? _chatAlerts : false,
+            // Jika All Notifications mati, hilangkan fungsi onChange (jadi abu-abu)
             onChanged: _allNotifications
-                ? (val) => setState(() => _messageAlerts = val)
-                : null, // Otomatis terkunci jika "Allow All Notifications" mati
-          ),
-          _buildSwitchCard(
-            title: 'System & Security Updates',
-            subtitle: 'Important notifications about app maintenance or account safety',
-            value: _allNotifications && _updateAlerts,
-            onChanged: _allNotifications
-                ? (val) => setState(() => _updateAlerts = val)
+                ? (val) {
+                    setState(() => _chatAlerts = val);
+                    _saveSetting('chat_alerts', val);
+                  }
                 : null,
           ),
-          const SizedBox(height: 16),
+          _buildSwitchCard(
+            title: 'Medication Reminders',
+            subtitle: 'Alerts for upcoming and missed medications',
+            value: _allNotifications ? _medicationAlerts : false,
+            onChanged: _allNotifications
+                ? (val) {
+                    setState(() => _medicationAlerts = val);
+                    _saveSetting('medication_alerts', val);
+                  }
+                : null,
+          ),
+          const SizedBox(height: 12),
 
-          _buildSectionHeader('Alert Style'),
+          // ================= PREFERENCES SECTION =================
+          _buildSectionHeader('Alert Preferences'),
           _buildSwitchCard(
             title: 'Sound',
-            subtitle: 'Play sound for incoming notifications',
-            value: _allNotifications && _sound,
+            subtitle: 'Play sound for notifications',
+            value: _allNotifications ? _sound : false,
             onChanged: _allNotifications
-                ? (val) => setState(() => _sound = val)
+                ? (val) {
+                    setState(() => _sound = val);
+                    _saveSetting('sound', val);
+                  }
                 : null,
           ),
           _buildSwitchCard(
-            title: 'Vibrate',
-            subtitle: 'Vibrate on incoming alerts',
-            value: _allNotifications && _vibration,
+            title: 'Vibration',
+            subtitle: 'Vibrate for notifications',
+            value: _allNotifications ? _vibration : false,
             onChanged: _allNotifications
-                ? (val) => setState(() => _vibration = val)
+                ? (val) {
+                    setState(() => _vibration = val);
+                    _saveSetting('vibration', val);
+                  }
                 : null,
           ),
         ],
@@ -92,10 +133,10 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     );
   }
 
-  // Widget untuk Judul Bagian (Section)
+  // Widget Judul Bagian (Section)
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4.0, bottom: 8.0),
+      padding: const EdgeInsets.only(left: 4.0, bottom: 8.0, top: 8.0),
       child: Text(
         title,
         style: TextStyle(
@@ -118,7 +159,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: onChanged == null ? Colors.grey[100] : Colors.white, // Jika mati (disabled), warnanya meredup
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade200),
       ),
@@ -130,14 +171,14 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           style: TextStyle(
             fontWeight: FontWeight.w600,
             fontSize: 14,
-            color: onChanged == null ? Colors.grey[400] : Colors.black,
+            color: onChanged == null ? Colors.grey[500] : Colors.black, // Teks memudar jika disabled
           ),
         ),
         subtitle: Text(
           subtitle,
           style: TextStyle(
-            fontSize: 12, 
-            color: onChanged == null ? Colors.grey[300] : Colors.grey[500],
+            fontSize: 12,
+            color: onChanged == null ? Colors.grey[400] : Colors.grey[600],
           ),
         ),
         value: value,
