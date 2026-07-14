@@ -45,12 +45,10 @@ class FirebaseService {
     }
   }
 
-  // 🔥 PERBAIKAN: Logout juga hapus session dari SharedPreferences
   static Future<void> logout() async {
     await auth.signOut();
     await GoogleSignIn().signOut();
     
-    // Hapus session dari SharedPreferences
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('isLoggedIn');
     await prefs.remove('userId');
@@ -123,5 +121,26 @@ class FirebaseService {
     } catch (e) {
       return null;
     }
+  }
+
+  // --- FUNGSI REAL-TIME DATA PASIEN & MEDIKASI ---
+  static Stream<QuerySnapshot> getPatientsStream() {
+    return firestore.collection('patients').orderBy('name').snapshots();
+  }
+
+  static Stream<QuerySnapshot> getMedicationsStream() {
+    return firestore.collection('medications').snapshots();
+  }
+
+  static Future<void> administerMedication({
+    required String medicationId, 
+    required String nurseName, 
+    required String time,
+  }) async {
+    await firestore.collection('medications').doc(medicationId).update({
+      'status': 'Completed',
+      'administeredBy': nurseName,
+      'administeredTime': time,
+    });
   }
 }

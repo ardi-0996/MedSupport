@@ -3,6 +3,7 @@ import '../screens/login_screen.dart';
 import '../screens/forgot_password_screen.dart';
 import '../screens/reset_password_screen.dart';
 import '../widgets/navigation_bar.dart';
+import '../screens/admin_screen.dart';
 
 class AppRoutes {
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -13,9 +14,10 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const ForgotPasswordScreen());
       case '/reset-password':
         return MaterialPageRoute(builder: (_) => const ResetPasswordScreen());
+      case '/admin':
+        return MaterialPageRoute(builder: (_) => const AdminScreen());
       case '/home':
         return MaterialPageRoute(
-          // REMOVED 'const' before CustomBottomNavBar
           builder: (_) => CustomBottomNavBar(
             currentIndex: 0,
           ),

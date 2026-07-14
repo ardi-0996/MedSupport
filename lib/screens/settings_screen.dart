@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:medical_support/firebase/firebase_service.dart';
-import 'package:medical_support/utils/theme_notifier.dart'; // 🔥 IMPORT DARI FILE TERPISAH
+import 'package:medical_support/utils/theme_notifier.dart';
 import 'profile_information_screen.dart'; 
 import 'change_password_screen.dart';
 import 'notification_settings_screen.dart';
@@ -58,417 +58,397 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = darkModeNotifier.value;
+    final backgroundColor = isDark ? const Color(0xFF121212) : const Color(0xFFF9FAFC);
+    final textColor = isDark ? Colors.white : const Color(0xFF1A1A1A);
 
-    return Scaffold(
-      backgroundColor: isDark ? Colors.grey[900] : Colors.grey[50],
-      appBar: AppBar(
-        backgroundColor: isDark ? Colors.grey[900] : Colors.grey[50],
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: Text(
+    List<Widget> settingsChildren = [
+      // --- HEADER TITLE ---
+      Padding(
+        padding: const EdgeInsets.only(bottom: 16.0),
+        child: Text(
           'Settings',
-          style: TextStyle(
-            color: isDark ? Colors.white : Colors.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: textColor, letterSpacing: -0.5),
         ),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.search, color: isDark ? Colors.grey[400] : Colors.grey),
-            onPressed: () {},
+      ),
+
+      // --- KARTU PROFIL ---
+      currentUser == null
+          ? Center(child: Text('No user logged in', style: TextStyle(color: textColor)))
+          : StreamBuilder<DocumentSnapshot>(
+              stream: FirebaseFirestore.instance.collection('users').doc(currentUser!.uid).snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator(color: Color(0xFF1A62E8)));
+                }
+
+                String name = 'Unknown Staff';
+                String email = currentUser!.email ?? 'No Email';
+                String staffId = 'SLA-1002';
+                String phone = '+62 881-123-4567-8901';
+
+                if (snapshot.hasData && snapshot.data!.exists) {
+                  var data = snapshot.data!.data() as Map<String, dynamic>;
+                  name = data.containsKey('name') ? data['name'] : name;
+                  email = data.containsKey('email') ? data['email'] : email;
+                  staffId = data.containsKey('staffId') ? data['staffId'] : staffId;
+                  phone = data.containsKey('phone') ? data['phone'] : phone;
+                }
+
+                return Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      if (!isDark) BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4)),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      // Avatar Squircle Modern
+                      Container(
+                        width: 64, height: 64,
+                        decoration: BoxDecoration(
+                          color: isDark ? Colors.blue.withOpacity(0.15) : const Color(0xFFE2EAFC),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Center(
+                          child: Text(
+                            name.isNotEmpty ? name[0].toUpperCase() : '?',
+                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1A62E8)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textColor)),
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: isDark ? Colors.grey[800] : Colors.grey[100],
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text('ID: $staffId', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? Colors.grey[400] : Colors.grey[700])),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(email, style: TextStyle(fontSize: 13, color: isDark ? Colors.grey[400] : Colors.grey[500])),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(color: isDark ? Colors.grey[800] : Colors.grey[100], shape: BoxShape.circle),
+                        child: Icon(Icons.edit_rounded, color: isDark ? Colors.white : Colors.grey[700], size: 20),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+      const SizedBox(height: 32),
+
+      // --- SECTION: ACCOUNT ---
+      _buildSectionGroup(
+        title: 'Account',
+        isDark: isDark,
+        children: [
+          _buildSettingsItem(
+            icon: Icons.person_outline_rounded, iconColor: const Color(0xFF1A62E8),
+            title: 'Profile Information', subtitle: 'View and update your data', isDark: isDark,
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ProfileInformationScreen())),
+          ),
+          _buildDivider(isDark),
+          _buildSettingsItem(
+            icon: Icons.lock_outline_rounded, iconColor: const Color(0xFFF09A00),
+            title: 'Change Password', subtitle: 'Update your account password', isDark: isDark,
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ChangePasswordScreen())),
+          ),
+          _buildDivider(isDark),
+          _buildSwitchItem(
+            icon: Icons.fingerprint_rounded, iconColor: const Color(0xFF00A884),
+            title: 'Biometric Login', subtitle: 'Use fingerprint or face ID', value: _isBiometricEnabled, isDark: isDark, onChanged: _toggleBiometric,
+          ),
+          _buildDivider(isDark),
+          _buildSettingsItem(
+            icon: Icons.security_outlined, iconColor: const Color(0xFFE83A3A),
+            title: 'Privacy & Security', subtitle: 'Manage privacy preferences', isDark: isDark, onTap: () {},
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            currentUser == null
-                ? const Center(child: Text('No user logged in'))
-                : StreamBuilder<DocumentSnapshot>(
-                    stream: FirebaseFirestore.instance
-                        .collection('users')
-                        .doc(currentUser!.uid)
-                        .snapshots(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
+      const SizedBox(height: 24),
 
-                      String name = 'Unknown Staff';
-                      String email = currentUser!.email ?? 'No Email';
-                      String staffId = 'SLA-1002';
-                      String phone = '+62 881-123-4567-8901';
+      // --- SECTION: PREFERENCES ---
+      _buildSectionGroup(
+        title: 'Preferences',
+        isDark: isDark,
+        children: [
+          _buildSettingsItem(
+            icon: Icons.notifications_outlined, iconColor: const Color(0xFF8C54FF),
+            title: 'Notifications', subtitle: 'Manage alert preferences', isDark: isDark,
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationSettingsScreen())),
+          ),
+          _buildDivider(isDark),
+          _buildSwitchItem(
+            icon: Icons.brightness_6_outlined, iconColor: const Color(0xFF1A62E8),
+            title: 'Dark Mode', subtitle: 'Enable dark theme appearance', value: _isDarkMode, isDark: isDark, onChanged: _toggleDarkMode,
+          ),
+          _buildDivider(isDark),
+          _buildSettingsItem(
+            icon: Icons.language_outlined, iconColor: const Color(0xFF00A884),
+            title: 'Language', subtitle: 'Choose preferred language', isDark: isDark, onTap: () {},
+          ),
+        ],
+      ),
+      const SizedBox(height: 24),
 
-                      if (snapshot.hasData && snapshot.data!.exists) {
-                        var data = snapshot.data!.data() as Map<String, dynamic>;
-                        name = data.containsKey('name') ? data['name'] : name;
-                        email = data.containsKey('email') ? data['email'] : email;
-                        staffId = data.containsKey('staffId') ? data['staffId'] : staffId;
-                        phone = data.containsKey('phone') ? data['phone'] : phone;
-                      }
+      // --- SECTION: ABOUT ---
+      _buildSectionGroup(
+        title: 'About',
+        isDark: isDark,
+        children: [
+          _buildSettingsItem(
+            icon: Icons.info_outline_rounded, iconColor: const Color(0xFF1A62E8),
+            title: 'About MedSupport', subtitle: 'App version 2.1.0', isDark: isDark, onTap: () {},
+          ),
+          _buildDivider(isDark),
+          _buildSettingsItem(
+            icon: Icons.help_outline_rounded, iconColor: const Color(0xFFF09A00),
+            title: 'Help & Support', subtitle: 'Contact our support team', isDark: isDark, onTap: () {},
+          ),
+        ],
+      ),
+      const SizedBox(height: 32),
 
-                      return Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: isDark ? Colors.grey[850] : Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(isDark ? 0.3 : 0.08),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 35,
-                              backgroundColor: Colors.blue[100],
-                              child: Text(
-                                name.isNotEmpty ? name[0].toUpperCase() : '?',
-                                style: TextStyle(
-                                  fontSize: 28, 
-                                  fontWeight: FontWeight.bold, 
-                                  color: Colors.blue[800],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    name,
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark ? Colors.white : Colors.black,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'Staff ID: $staffId',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: isDark ? Colors.grey[400] : Colors.grey[600],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    email,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: isDark ? Colors.grey[400] : Colors.grey[600],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    phone,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: isDark ? Colors.grey[400] : Colors.grey[600],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Icon(Icons.edit, color: Colors.grey[400], size: 20),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-            const SizedBox(height: 24),
+      // --- LOGOUT BUTTON ---
+      SizedBox(
+        width: double.infinity,
+        child: ElevatedButton.icon(
+          onPressed: () => _showLogoutDialog(context, isDark),
+          icon: const Icon(Icons.logout_rounded, color: Colors.white, size: 22),
+          label: const Text('LOG OUT', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1)),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFE83A3A),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            elevation: 0, // Dibuat flat agar lebih modern
+          ),
+        ),
+      ),
+      const SizedBox(height: 32),
+    ];
 
-            Text(
-              'Account',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black,
-              ),
-            ),
-            const SizedBox(height: 8),
-            _buildSettingsItem(
-              icon: Icons.person_outline,
-              title: 'Profile Information',
-              subtitle: 'View and update your personal information',
-              isDark: isDark,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const ProfileInformationScreen()),
-                );
-              },
-            ),
-            _buildSettingsItem(
-              icon: Icons.lock_outline,
-              title: 'Change Password',
-              subtitle: 'Update your account password',
-              isDark: isDark,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const ChangePasswordScreen()),
-                );
-              },
-            ),
-            
-            _buildSwitchItem(
-              icon: Icons.fingerprint,
-              title: 'Biometric / face ID',
-              subtitle: 'Use biometric to login easily',
-              value: _isBiometricEnabled,
-              isDark: isDark,
-              onChanged: _toggleBiometric,
-            ),
-            
-            _buildSettingsItem(
-              icon: Icons.security_outlined,
-              title: 'Privacy & Security',
-              subtitle: 'Manage privacy and security preferences',
-              isDark: isDark,
-              onTap: () {},
-            ),
-            const SizedBox(height: 24),
-
-            Text(
-              'Preferences',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black,
-              ),
-            ),
-            const SizedBox(height: 8),
-            _buildSettingsItem(
-              icon: Icons.notifications_outlined,
-              title: 'Notification',
-              subtitle: 'Manage notification preferences',
-              isDark: isDark,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const NotificationSettingsScreen()),
-                );
-              },
-            ),
-            
-            _buildSwitchItem(
-              icon: Icons.brightness_6_outlined,
-              title: 'Dark Mode',
-              subtitle: 'Enable dark theme appearance',
-              value: _isDarkMode,
-              isDark: isDark,
-              onChanged: _toggleDarkMode,
-            ),
-            
-            _buildSettingsItem(
-              icon: Icons.language_outlined,
-              title: 'Language',
-              subtitle: 'Choose your preferred language',
-              isDark: isDark,
-              onTap: () {},
-            ),
-            _buildSettingsItem(
-              icon: Icons.access_time_outlined,
-              title: 'Time & Date',
-              subtitle: 'Manage time and date settings',
-              isDark: isDark,
-              onTap: () {},
-            ),
-            const SizedBox(height: 24),
-
-            Text(
-              'About',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black,
-              ),
-            ),
-            const SizedBox(height: 8),
-            _buildSettingsItem(
-              icon: Icons.info_outline,
-              title: 'About MedSupport',
-              subtitle: 'App version and information',
-              isDark: isDark,
-              onTap: () {},
-            ),
-            _buildSettingsItem(
-              icon: Icons.help_outline,
-              title: 'Help & Support',
-              subtitle: 'Get help and contact support',
-              isDark: isDark,
-              onTap: () {},
-            ),
-            const SizedBox(height: 24),
-
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  _showLogoutDialog(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: const Text(
-                  'LOG OUT',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: List.generate(settingsChildren.length, (index) {
+              return _AnimatedListItem(
+                index: index,
+                child: settingsChildren[index],
+              );
+            }),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildSettingsItem({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required bool isDark,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-        decoration: BoxDecoration(
-          color: isDark ? Colors.grey[850] : Colors.white,
-          border: Border(
-            bottom: BorderSide(color: isDark ? Colors.grey[800]! : Colors.grey[100]!),
-          ),
+  // --- WIDGET HELPER: GROUP KARTU ---
+  Widget _buildSectionGroup({required String title, required bool isDark, required List<Widget> children}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 12),
+          child: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: isDark ? Colors.grey[400] : Colors.grey[600], letterSpacing: 0.5, textBaseline: TextBaseline.alphabetic)),
         ),
+        Container(
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [if (!isDark) BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, 4))],
+          ),
+          child: Column(children: children),
+        ),
+      ],
+    );
+  }
+
+  // --- WIDGET HELPER: ITEM PENGATURAN ---
+  Widget _buildSettingsItem({required IconData icon, required Color iconColor, required String title, required String subtitle, required bool isDark, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
         child: Row(
           children: [
-            Icon(icon, color: Colors.blue, size: 22),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: iconColor.withOpacity(0.15), borderRadius: BorderRadius.circular(12)),
+              child: Icon(icon, color: iconColor, size: 22),
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                  ),
+                  Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: isDark ? Colors.white : const Color(0xFF1A1A1A))),
                   const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark ? Colors.grey[400] : Colors.grey[500],
-                    ),
-                  ),
+                  Text(subtitle, style: TextStyle(fontSize: 12.5, color: isDark ? Colors.grey[400] : Colors.grey[500])),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: Colors.grey[400]),
+            Icon(Icons.chevron_right_rounded, color: isDark ? Colors.grey[600] : Colors.grey[400], size: 24),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSwitchItem({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required bool value,
-    required bool isDark,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.grey[850] : Colors.white,
-        border: Border(
-          bottom: BorderSide(color: isDark ? Colors.grey[800]! : Colors.grey[100]!),
-        ),
-      ),
+  // --- WIDGET HELPER: SWITCH PENGATURAN ---
+  Widget _buildSwitchItem({required IconData icon, required Color iconColor, required String title, required String subtitle, required bool value, required bool isDark, required ValueChanged<bool> onChanged}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
       child: Row(
         children: [
-          Icon(icon, color: Colors.blue, size: 22),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: iconColor.withOpacity(0.15), borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
-                ),
+                Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: isDark ? Colors.white : const Color(0xFF1A1A1A))),
                 const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? Colors.grey[400] : Colors.grey[500],
-                  ),
-                ),
+                Text(subtitle, style: TextStyle(fontSize: 12.5, color: isDark ? Colors.grey[400] : Colors.grey[500])),
               ],
             ),
           ),
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: Colors.blue,
+            activeColor: const Color(0xFF1A62E8),
+            activeTrackColor: const Color(0xFF1A62E8).withOpacity(0.3),
+            inactiveThumbColor: isDark ? Colors.grey[400] : Colors.grey[300],
+            inactiveTrackColor: isDark ? Colors.grey[800] : Colors.grey[200],
           ),
         ],
       ),
     );
   }
 
-  void _showLogoutDialog(BuildContext context) {
+  // --- WIDGET HELPER: PEMISAH INTERNAL KARTU ---
+  Widget _buildDivider(bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 64.0, right: 16.0), // Menjorok sejajar dengan teks
+      child: Divider(height: 1, thickness: 1, color: isDark ? Colors.grey[850] : Colors.grey[100]),
+    );
+  }
+
+  // --- DIALOG LOGOUT ELEGAN ---
+  void _showLogoutDialog(BuildContext context, bool isDark) {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('Log Out'),
-          content: const Text('Are you sure you want to log out?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+        return Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+          elevation: 8,
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: const Color(0xFFE83A3A).withOpacity(0.1), shape: BoxShape.circle),
+                  child: const Icon(Icons.logout_rounded, color: Color(0xFFE83A3A), size: 32),
+                ),
+                const SizedBox(height: 20),
+                Text('Log Out', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isDark ? Colors.white : const Color(0xFF1A1A1A))),
+                const SizedBox(height: 12),
+                Text(
+                  'Are you sure you want to log out from your account? You will need to enter your credentials again.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, color: isDark ? Colors.grey[400] : Colors.grey[600], height: 1.4),
+                ),
+                const SizedBox(height: 28),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        child: Text('Cancel', style: TextStyle(color: isDark ? Colors.grey[300] : Colors.grey[700], fontWeight: FontWeight.w600, fontSize: 16)),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          await FirebaseService.logout();
+                          if (context.mounted) {
+                            Navigator.pop(context);
+                            Navigator.pushReplacementNamed(context, '/login');
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFE83A3A),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          elevation: 0,
+                        ),
+                        child: const Text('Log Out', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            TextButton(
-              onPressed: () async {
-                await FirebaseService.logout();
-                if (context.mounted) {
-                  Navigator.pop(context);
-                  Navigator.pushReplacementNamed(context, '/login');
-                }
-              },
-              child: const Text('Log Out', style: TextStyle(color: Colors.red)),
-            ),
-          ],
+          ),
         );
       },
     );
   }
+}
+
+// Widget Animasi Staggered List
+class _AnimatedListItem extends StatefulWidget {
+  final Widget child;
+  final int index;
+  const _AnimatedListItem({required this.child, required this.index});
+  @override
+  State<_AnimatedListItem> createState() => _AnimatedListItemState();
+}
+class _AnimatedListItemState extends State<_AnimatedListItem> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<Offset> _slideAnimation;
+  late Animation<double> _fadeAnimation;
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
+    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    Future.delayed(Duration(milliseconds: 40 * widget.index), () { if (mounted) _controller.forward(); });
+  }
+  @override
+  void dispose() { _controller.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) { return FadeTransition(opacity: _fadeAnimation, child: SlideTransition(position: _slideAnimation, child: widget.child)); }
 }
